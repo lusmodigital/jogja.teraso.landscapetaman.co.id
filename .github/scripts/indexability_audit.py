@@ -173,7 +173,11 @@ def norm_url_path(raw: str) -> str:
     if not raw:
         return ""
     raw = raw.strip()
-    split = urlsplit(raw)
+    try:
+        split = urlsplit(raw)
+    except ValueError:
+        raw = raw.split("#")[0].split("?")[0]
+        return raw if raw.startswith("/") else ""
     path = split.path if (split.scheme or split.netloc) else raw.split("#")[0].split("?")[0]
     path = unquote(path)
     if not path.startswith("/"):

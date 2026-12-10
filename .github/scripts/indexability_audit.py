@@ -391,7 +391,7 @@ def build_pages(root: Path, files: list[Path], brand: str, dup_threshold: float,
             target = resolve_href(url, href)
             if not target:
                 continue
-            hit = target if target in known else ("/" if target.rstrip("/") == "" else None)
+            hit = target if target in known else ("/" if (target.rstrip("/") == "" and "/" in known) else None)
             if hit is None:
                 for cand in url_to_candidates(target):
                     c = "/" + cand

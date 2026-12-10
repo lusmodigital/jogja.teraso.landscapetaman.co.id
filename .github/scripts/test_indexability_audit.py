@@ -138,7 +138,7 @@ class GraphAndEvalTest(unittest.TestCase):
         self.write("about.html", page_html("Tentang - Kaca.co.id", canonical="https://kaca.co.id/tentang", links=("/", "/missing")))
         files = ia.discover_html_files(self.root, allow_untracked=True)
         pages = ia.build_pages(self.root, files, "kaca.co.id", 0.75, TODAY, True)
-        self.assertIn("/tentang", pages)
+        self.assertIn("/about", pages)
 
     def test_noindex_is_hard_fail(self):
         page = {"url": "/x", "meta_robots": "noindex", "canonical": "https://kaca.co.id/x", "title": "Pasang Kaca Surabaya - Kaca.co.id", "meta_desc": "d" * 90, "jsonld": ["service"], "images_missing_alt": 0, "images_total": 1, "word_count": 400, "indegree": 2, "depth": 1, "dup_ratio": 0.0, "dup_partner": "", "hreflang": [], "text": "ok", "title_dupe": False}

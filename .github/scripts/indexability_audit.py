@@ -354,6 +354,8 @@ def build_pages(root: Path, files: list[Path], brand: str, dup_threshold: float,
             text = raw.decode("utf-8-sig")
         except (OSError, UnicodeError):
             continue
+        except Exception:  # noqa: BLE001 - one malformed file must not abort the repo
+            continue
         parser = PageParser()
         parser.feed(text)
         parser.close()
@@ -658,16 +660,19 @@ def run(args: argparse.Namespace) -> int:
 
     results: dict[str, dict] = {}
     for url, page in pages.items():
-        res = evaluate(
-            page,
-            brand=brand,
-            disallow=robots_disallow,
-            sitemap=sitemap,
-            today=today,
-            fetch_live=args.fetch_live,
-            base_url=args.base_url,
-            dup_threshold=args.dup_threshold,
-        )
+        try:
+            res = evaluate(
+                page,
+                brand=brand,
+                disallow=robots_disallow,
+                sitemap=sitemap,
+                today=today,
+                fetch_live=args.fetch_live,
+                base_url=args.base_url,
+                dup_threshold=args.dup_threshold,
+            )
+        except Exception as exc:  # noqa: BLE001 - isolate one URL's failure
+            res = {"score": 0, "verdict": VERDICT_BLOCKED, "checks": [], "failing": [f"error:{type(exc).__name__}"]}
         res["url"] = url
         res["rel"] = page["rel"]
         results[url] = res
@@ -714,7 +719,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         return run(args)
-    except ValueError as exc:
+    except Exception as exc:  # noqa: BLE001 - surface the real cause in CI logs
+        import traceback
+
+        traceback.print_exc()
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
